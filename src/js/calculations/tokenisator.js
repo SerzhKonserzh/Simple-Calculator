@@ -1,13 +1,9 @@
-export class ExpressionTokenizer {
+export class Tokenizator {
   constructor() {
     this.regexp = new RegExp(
       [
-        `(?<left_parenthesis>\\()`,
-        `(?<right_parenthesis>\\))`,
-        `(?<delimeter>,)`,
         `(?<operator>[-+*/^%])`,
-        `(?<number>\\d+(\\.\\d+)?)`,
-        `(?<variable>[a-z]\\w*)`,
+        `(?<number>\\d+(\\.\\d+)?)`, 
         `(?<unknown>\\S)`,
       ].join('|'),
       'gi'
@@ -16,18 +12,18 @@ export class ExpressionTokenizer {
 
   tokenize(expression) {
     const matches = expression.matchAll(this.regexp);
-    const tokens = [...matches.map((match) => this.matchToToken(match))];
+    const tokens = [...matches.map((match) => this.convertToToken(match))];
 
     const unknown = tokens.filter((token) => token.type === 'unknown');
     if (unknown.length > 0)
       throw new Error(
-        `invalid tokens found: ${unknown.map((token) => token.value).join(', ')}`
+        `Invalid tokens found: ${unknown.map((token) => token.value).join(', ')}`
       );
-    console.log(tokens);
+
     return tokens;
   }
 
-  matchToToken(match) {
+  convertToToken(match) {
     for (const [type, value] of Object.entries(match.groups))
       if (value)
         return {

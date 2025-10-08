@@ -1,21 +1,21 @@
-export class PrattParser {
+export class Parser {
   constructor() {
-    this.operators = {
+    this.operatorsPriority = {
       '+': 1,
       '-': 1,
       '*': 2,
       '/': 2,
-      '%': 3,
+      '~': 3,
+      '%': 4,
     };
   }
 
-  parse(tokens) {
+  //Преобразует выражение в формат обратной польсокй записи
+  parseToRPN(tokens) {
     this.tokens = tokens;
     this.index = 0;
     this.token = this.tokens[0];
     this.rpn = [];
-
-    console.log(this.token);
 
     this.parseExpression();
 
@@ -43,9 +43,8 @@ export class PrattParser {
     return token;
   }
 
-  // получение приоритета токена
-  getPrecedence(token) {
-    if (token && token.type === 'operator') return this.operators[token.value];
+  getPriority(token) {
+    if (token && token.type === 'operator') return this.operatorsPriority[token.value];
 
     return 0;
   }
@@ -54,10 +53,10 @@ export class PrattParser {
    * Expression
    *   = Prefix (Infix)*
    */
-  parseExpression(precedence = 0) {
+  parseExpression(priority = 0) {
     this.parsePrefix();
 
-    while (precedence < this.getPrecedence(this.token)) this.parseInfix();
+    while (priority < this.getPriority(this.token)) this.parseInfix();
   }
 
   /*
@@ -66,7 +65,7 @@ export class PrattParser {
    */
   parseInfix() {
     const token = this.consume('operator');
-    this.parseExpression(this.operators[token.value]); // парсим выражение с обновлённым приоритетом
+    this.parseExpression(this.operatorsPriority[token.value]); // парсим выражение с обновлённым приоритетом
     this.rpn.push(token);
   }
 
@@ -75,6 +74,18 @@ export class PrattParser {
    *   = Number
    */
   parsePrefix() {
+    if (this.token?.type === 'operator' && this.token.value === '-') {
+      this.parseUnaryExpression();
+      return;
+    }
+
     this.rpn.push(this.consume('number'));
+  }
+
+  parseUnaryExpression() {
+    const token = this.consume('operator');
+    token.value = '~'; // заменяем на унарный минус
+    this.parseExpression(this.operatorsPriority[token.value]);
+    this.rpn.push(token);
   }
 }

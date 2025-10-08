@@ -1,4 +1,4 @@
-export class ExpressionEvaluator {
+export class ReversedEvaluator {
   constructor(operators) {
     this.operators = operators;
   }
