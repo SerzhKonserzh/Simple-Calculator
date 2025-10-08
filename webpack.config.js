@@ -12,8 +12,9 @@ module.exports = (env, argv) => {
     entry: './src/main.js', // точка входа
 
     output: {
+      publicPath: './',
       path: path.resolve(__dirname, 'dist'),
-      clean: true, // очищает папку dist перед сборкой
+      clean: true,
     },
 
     module: {
