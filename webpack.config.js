@@ -9,17 +9,23 @@ module.exports = (env, argv) => {
   return {
     mode: isProd ? 'production' : 'development',
 
-    entry: './src/main.js', // точка входа
+    entry: './src/main.js', 
 
     output: {
-      publicPath: './',
+      publicPath: isProd ? './' : '/',
       path: path.resolve(__dirname, 'dist'),
       clean: true,
     },
 
+    devServer: {
+      port: 3000,
+      open: true, 
+      hot: false,
+      liveReload: true, 
+    },
+
     module: {
       rules: [
-        // Babel (опционально, но рекомендуется для поддержки старых браузеров)
         {
           test: /\.js$/,
           exclude: /node_modules/,
@@ -30,12 +36,10 @@ module.exports = (env, argv) => {
             },
           },
         },
-        // Если есть CSS
         {
           test: /\.css$/,
           use: [isProd ? 'css-loader' : 'style-loader', 'css-loader'],
         },
-        // Для изображений и других ассетов
         {
           test: /\.(png|jpe?g|gif|svg)$/i,
           type: 'asset/resource',
@@ -45,8 +49,7 @@ module.exports = (env, argv) => {
 
     plugins: [
       new HtmlWebpackPlugin({
-        template: './src/index.html', // если есть шаблон
-        // Если шаблона нет — удалите строку выше, и будет создан базовый HTML
+        template: './src/index.html',
         filename: 'index.html',
         minify: isProd
           ? {
@@ -71,27 +74,25 @@ module.exports = (env, argv) => {
         new TerserPlugin({
           terserOptions: {
             compress: {
-              drop_console: true, // удаляет console.log в продакшене
+              drop_console: true, 
               drop_debugger: true,
-              pure_funcs: ['console.log', 'console.info'], // можно расширить
+              pure_funcs: ['console.log', 'console.info'], 
             },
-            mangle: true, // переименовывает переменные
+            mangle: true, 
             keep_fnames: false,
           },
         }),
-        new CssMinimizerPlugin(), // если есть CSS
+        new CssMinimizerPlugin(), 
       ],
       splitChunks: {
         chunks: 'all',
-        // Но чтобы получить ОДИН JS-файл — отключим сплиттинг:
         cacheGroups: {
           default: false,
         },
       },
-      runtimeChunk: false, // не создаём отдельный runtime-файл
+      runtimeChunk: false, 
     },
-
-    // Отключаем source maps в продакшене (опционально)
+    
     devtool: isProd ? false : 'eval-source-map',
   };
 };

@@ -120,6 +120,15 @@ export class Calculator {
         this.inputEl.value.slice(0, this.inputEl.value.length - 1) + keyPressed;
       return false;
     }
+    
+    //Проверка деления на ноль
+    if (
+      this.inputEl.value
+        .charAt(this.inputEl.value.length - 1) === "/" &&
+      keyPressed === '0'
+    ) {
+      return false;
+    }
 
     //Убирает получившееся значения при нажатии на цифру
     if (+this.inputEl.value === +this.result && keyPressed.match(/\d/)) {
